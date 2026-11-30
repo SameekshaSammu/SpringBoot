@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Boarding Desk | Bus Ticket Booking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+<a class="skip-link" href="#tickets">Skip to tickets</a>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="container">
+    <nav class="hero-nav" aria-label="Main">
+      <span class="brand">
+        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect x="3" y="6" width="26" height="17" rx="4" fill="#F6C026"/><rect x="6" y="9" width="8" height="6" rx="1.5" fill="#17203A"/><rect x="16" y="9" width="8" height="6" rx="1.5" fill="#17203A"/><circle cx="10" cy="24" r="3" fill="#17203A" stroke="#F6C026" stroke-width="1.5"/><circle cx="22" cy="24" r="3" fill="#17203A" stroke="#F6C026" stroke-width="1.5"/></svg>
+        Boarding Desk
+      </span>
+      <span class="d-flex align-items-center gap-3">
+        <span class="api-status" id="apiStatus" role="status">Checking API…</span>
+        <button class="btn btn-signal" type="button" id="heroBookBtn"><i class="bi bi-plus-lg"></i> Book a ticket</button>
+      </span>
+    </nav>
+
+    <div class="row g-4 align-items-end hero-body">
+      <div class="col-lg-6">
+        <h1>One desk for every seat on every route.</h1>
+        <p class="lead-copy">Sell a ticket, see which seats are taken, and look up any passenger, date or route in seconds.</p>
+      </div>
+      <div class="col-lg-6">
+        <div class="stat-row" aria-live="polite">
+          <div class="stat"><span class="stat-num" id="statTickets">0</span><span class="stat-label">Tickets sold</span></div>
+          <div class="stat"><span class="stat-num" id="statRevenue">0</span><span class="stat-label">Fare collected</span></div>
+          <div class="stat"><span class="stat-num" id="statBuses">0</span><span class="stat-label">Buses</span></div>
+          <div class="stat"><span class="stat-num" id="statRoutes">0</span><span class="stat-label">Routes</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Animated route strip: replays whenever a route is typed or searched -->
+    <div class="route-strip" aria-hidden="true">
+      <div class="stop stop-from"><span class="stop-dot"></span><span class="stop-name" id="stripFrom">Mangaluru</span></div>
+      <div class="route-track">
+        <div class="road-line"></div>
+        <svg class="bus drive" id="stripBus" viewBox="0 0 84 40" width="84" height="40">
+          <rect x="2" y="3" width="78" height="27" rx="7" fill="#F6C026"/>
+          <rect x="9" y="8" width="14" height="10" rx="2" fill="#17203A"/>
+          <rect x="27" y="8" width="14" height="10" rx="2" fill="#17203A"/>
+          <rect x="45" y="8" width="14" height="10" rx="2" fill="#17203A"/>
+          <rect x="63" y="8" width="13" height="14" rx="2" fill="#2A3558"/>
+          <rect x="2" y="23" width="78" height="3" fill="#D9A400"/>
+          <circle cx="20" cy="32" r="6" fill="#0E1429"/><circle cx="20" cy="32" r="2.2" fill="#8A94B3"/>
+          <circle cx="62" cy="32" r="6" fill="#0E1429"/><circle cx="62" cy="32" r="2.2" fill="#8A94B3"/>
+        </svg>
+      </div>
+      <div class="stop stop-to"><span class="stop-name" id="stripTo">Bengaluru</span><span class="stop-dot"></span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ DESK ============ -->
+<main class="container" id="tickets">
+  <section class="desk" aria-labelledby="deskTitle">
+    <div class="desk-head">
+      <div>
+        <h2 id="deskTitle">Tickets</h2>
+        <p class="desk-sub">Look up bookings by route, travel date or passenger. Every action below calls the REST API.</p>
+      </div>
+      <button class="btn btn-signal" type="button" id="newTicketBtn"><i class="bi bi-plus-lg"></i> Book a ticket</button>
+    </div>
+
+    <ul class="nav nav-pills desk-tabs" id="reportTabs" role="tablist">
+      <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-all" data-bs-toggle="pill" data-bs-target="#pane-all" type="button" role="tab" aria-controls="pane-all" aria-selected="true">All tickets</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="tab-route" data-bs-toggle="pill" data-bs-target="#pane-route" type="button" role="tab" aria-controls="pane-route" aria-selected="false">By route</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="tab-date" data-bs-toggle="pill" data-bs-target="#pane-date" type="button" role="tab" aria-controls="pane-date" aria-selected="false">By travel date</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="tab-passenger" data-bs-toggle="pill" data-bs-target="#pane-passenger" type="button" role="tab" aria-controls="pane-passenger" aria-selected="false">By passenger</button></li>
+    </ul>
+
+    <div class="tab-content report-panes">
+      <div class="tab-pane fade show active" id="pane-all" role="tabpanel" aria-labelledby="tab-all" tabindex="0">
+        <button class="btn btn-outline-ink btn-sm" type="button" id="refreshBtn"><i class="bi bi-arrow-clockwise"></i> Refresh list <span class="verb verb-get">GET</span></button>
+      </div>
+
+      <div class="tab-pane fade" id="pane-route" role="tabpanel" aria-labelledby="tab-route" tabindex="0">
+        <form class="row g-2 align-items-end" id="routeForm" novalidate>
+          <div class="col-sm-5 col-md-4"><label class="form-label" for="rSource">From</label><input class="form-control" id="rSource" list="cityList" autocomplete="off" required></div>
+          <div class="col-sm-5 col-md-4"><label class="form-label" for="rDest">To</label><input class="form-control" id="rDest" list="cityList" autocomplete="off" required></div>
+          <div class="col-sm-2 col-md-4"><button class="btn btn-ink w-100 w-md-auto" type="submit"><i class="bi bi-search"></i> Find route <span class="verb verb-get">GET</span></button></div>
+        </form>
+      </div>
+
+      <div class="tab-pane fade" id="pane-date" role="tabpanel" aria-labelledby="tab-date" tabindex="0">
+        <form class="row g-2 align-items-end" id="dateForm" novalidate>
+          <div class="col-sm-8 col-md-4"><label class="form-label" for="dDate">Travel date</label><input class="form-control" type="date" id="dDate" required></div>
+          <div class="col-sm-4"><button class="btn btn-ink" type="submit"><i class="bi bi-search"></i> Find date <span class="verb verb-get">GET</span></button></div>
+        </form>
+      </div>
+
+      <div class="tab-pane fade" id="pane-passenger" role="tabpanel" aria-labelledby="tab-passenger" tabindex="0">
+        <form class="row g-2 align-items-end" id="passengerForm" novalidate>
+          <div class="col-sm-8 col-md-4"><label class="form-label" for="pName">Passenger name</label><input class="form-control" id="pName" autocomplete="off" placeholder="Full name as booked" required></div>
+          <div class="col-sm-4"><button class="btn btn-ink" type="submit"><i class="bi bi-search"></i> Find passenger <span class="verb verb-get">GET</span></button></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="result-bar" id="resultBar" hidden>
+      <span id="resultText"></span>
+      <button class="btn btn-link btn-sm p-0" type="button" id="clearResultBtn">Show all tickets</button>
+    </div>
+
+    <div class="table-responsive ticket-table-wrap">
+      <table class="table align-middle ticket-table" aria-describedby="deskTitle">
+        <thead>
+          <tr>
+            <th scope="col">ID</th><th scope="col">Passenger</th><th scope="col">Bus</th><th scope="col">Route</th>
+            <th scope="col">Travel date</th><th scope="col" class="text-center">Seat</th><th scope="col" class="text-end">Fare</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="ticketBody"></tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" id="emptyState" hidden>
+      <svg viewBox="0 0 120 60" width="120" height="60" aria-hidden="true"><rect x="4" y="8" width="112" height="40" rx="10" fill="none" stroke="#B9C3D8" stroke-width="2" stroke-dasharray="6 6"/><circle cx="30" cy="52" r="5" fill="#B9C3D8"/><circle cx="90" cy="52" r="5" fill="#B9C3D8"/></svg>
+      <p class="empty-title" id="emptyTitle">No tickets yet</p>
+      <p class="empty-hint" id="emptyHint">Book the first ticket to see it here.</p>
+    </div>
+
+    <details class="api-log" open>
+      <summary>API activity <small>(latest requests, newest first)</small></summary>
+      <ul id="logList"><li class="log-empty">No requests yet.</li></ul>
+    </details>
+
+    <div class="loading" id="loading"><div class="spinner-border spinner-border-sm" role="status"></div> Loading tickets…</div>
+  </section>
+</main>
+
+<footer class="container foot">Boarding Desk · Spring Boot REST API · MySQL · Bootstrap 5</footer>
+
+<datalist id="cityList">
+  <option value="Mangaluru"><option value="Bantwal"><option value="Udupi"><option value="Bengaluru">
+  <option value="Mysuru"><option value="Hubballi"><option value="Belagavi"><option value="Shivamogga">
+  <option value="Hassan"><option value="Chennai"><option value="Hyderabad"><option value="Goa">
+</datalist>
+
+<!-- ============ BOOK / EDIT MODAL ============ -->
+<div class="modal fade" id="ticketModal" tabindex="-1" aria-labelledby="ticketModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="ticketModalTitle">Book a ticket</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger d-none" id="formAlert" role="alert"></div>
+        <form id="ticketForm" novalidate>
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="row g-3">
+                <div class="col-12">
+                  <label class="form-label" for="passengerName">Passenger name</label>
+                  <input class="form-control" id="passengerName" maxlength="100" autocomplete="off" required>
+                  <div class="invalid-feedback" data-for="passengerName"></div>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="busNumber">Bus number</label>
+                  <input class="form-control" id="busNumber" maxlength="20" autocomplete="off" placeholder="KA-19-F-1234" required>
+                  <div class="invalid-feedback" data-for="busNumber"></div>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="travelDate">Travel date</label>
+                  <input class="form-control" type="date" id="travelDate" required>
+                  <div class="invalid-feedback" data-for="travelDate"></div>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="source">From</label>
+                  <input class="form-control" id="source" maxlength="50" list="cityList" autocomplete="off" required>
+                  <div class="invalid-feedback" data-for="source"></div>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="destination">To</label>
+                  <input class="form-control" id="destination" maxlength="50" list="cityList" autocomplete="off" required>
+                  <div class="invalid-feedback" data-for="destination"></div>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="seatNumber">Seat number (1 to 50)</label>
+                  <input class="form-control" type="number" id="seatNumber" min="1" max="50" step="1" required>
+                  <div class="invalid-feedback" data-for="seatNumber"></div>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="ticketFare">Ticket fare (₹)</label>
+                  <input class="form-control" type="number" id="ticketFare" min="0.01" step="0.01" required>
+                  <div class="invalid-feedback" data-for="ticketFare"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="seatmap" aria-label="Seat map">
+                <div class="seatmap-head">
+                  <span class="seatmap-title">Pick a seat</span>
+                  <span class="seatmap-legend"><i class="lg lg-free"></i>Free <i class="lg lg-taken"></i>Taken <i class="lg lg-sel"></i>Yours</span>
+                </div>
+                <div class="bus-front"><span>Driver</span><i class="bi bi-circle"></i></div>
+                <div class="seat-grid" id="seatGrid"></div>
+                <p class="seatmap-note" id="seatNote">Enter the bus number and travel date to see which seats are taken.</p>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-ink" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-signal" form="ticketForm" id="saveBtn">
+          <span class="spinner-border spinner-border-sm d-none" id="saveSpinner" aria-hidden="true"></span>
+          <span id="saveLabel">Confirm booking</span> <span class="verb verb-post" id="saveVerb">POST</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CANCEL CONFIRM MODAL ============ -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="deleteModalTitle">Cancel this ticket?</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteText" class="mb-0"></p>
+        <div class="alert alert-danger d-none mt-3 mb-0" id="deleteAlert" role="alert"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-ink" data-bs-dismiss="modal">Keep ticket</button>
+        <button type="button" class="btn btn-stop" id="confirmDeleteBtn">Cancel ticket <span class="verb verb-delete">DELETE</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ BOARDING PASS MODAL ============ -->
+<div class="modal fade" id="passModal" tabindex="-1" aria-labelledby="passModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content pass-modal">
+      <div class="modal-header border-0 pb-0">
+        <h3 class="modal-title" id="passModalTitle">Boarding pass</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="passBody"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastHost" aria-live="polite" aria-atomic="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
