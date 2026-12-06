@@ -1,7 +1,7 @@
 -- Optional: Hibernate creates this automatically (ddl-auto=update).
 -- Run manually only if you prefer to create the schema yourself.
-CREATE DATABASE IF NOT EXISTS busdb;
-USE busdb;
+CREATE DATABASE IF NOT EXISTS BusBookings;
+USE BusBookings;
 
 CREATE TABLE IF NOT EXISTS BusBookings (
     BookingID     INT           NOT NULL AUTO_INCREMENT,

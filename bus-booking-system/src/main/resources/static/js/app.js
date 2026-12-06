@@ -9,6 +9,7 @@
     ? 'http://localhost:8080' : '';
   const API = ORIGIN + '/api/v1/bus-bookings';
   const MIN_SEAT = 1, MAX_SEAT = 50, TOTAL_SEATS = 50;
+  const NAME_REGEX = /^[A-Za-z]+$/;
   const FIELDS = ['passengerName', 'busNumber', 'source', 'destination', 'travelDate', 'seatNumber', 'ticketFare'];
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -340,6 +341,25 @@
     }
   }
 
+  // Real-time passenger name validation: letters (A-Z, a-z) only
+  $('#passengerName').addEventListener('input', (e) => {
+    const input = e.target;
+    const raw = input.value;
+    const cleaned = raw.replace(/[^A-Za-z]/g, '');
+    const fb = $(`.invalid-feedback[data-for="passengerName"]`, form);
+    if (raw !== cleaned) {
+      input.value = cleaned;
+      input.classList.add('is-invalid');
+      if (fb) fb.textContent = 'Only letters (A-Z, a-z) are allowed. Numbers, spaces, and special characters were removed.';
+    } else if (!cleaned) {
+      input.classList.add('is-invalid');
+      if (fb) fb.textContent = 'Enter the passenger name (letters A-Z, a-z only).';
+    } else {
+      input.classList.remove('is-invalid');
+      if (fb) fb.textContent = '';
+    }
+  });
+
   let seatTimer;
   const debouncedSeats = () => { clearTimeout(seatTimer); seatTimer = setTimeout(refreshSeats, 300); };
   $('#busNumber').addEventListener('input', debouncedSeats);
@@ -370,7 +390,7 @@
     const seat = $('#seatNumber').value.trim();
     const fare = $('#ticketFare').value.trim();
     return {
-      passengerName: $('#passengerName').value.trim().replace(/\s+/g, ' '),
+      passengerName: $('#passengerName').value,
       busNumber: $('#busNumber').value.trim().replace(/\s+/g, ' ').toUpperCase(),
       source: $('#source').value.trim().replace(/\s+/g, ' '),
       destination: $('#destination').value.trim().replace(/\s+/g, ' '),
@@ -383,6 +403,7 @@
   function validate(p) {
     const e = {};
     if (!p.passengerName) e.passengerName = 'Enter the passenger name.';
+    else if (!NAME_REGEX.test(p.passengerName)) e.passengerName = 'Passenger name must contain only letters (A-Z, a-z) with no numbers, spaces, or special characters.';
     else if (p.passengerName.length > 100) e.passengerName = 'Use 100 characters or fewer.';
     if (!p.busNumber) e.busNumber = 'Enter the bus number.';
     else if (p.busNumber.length > 20) e.busNumber = 'Use 20 characters or fewer.';

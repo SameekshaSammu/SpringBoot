@@ -4,33 +4,34 @@ Spring Boot 3 REST API + MySQL, with a Bootstrap 5 / Vanilla JS front end served
 
 ## Run it
 
-**Requirements:** JDK 17 or newer, Maven 3.8+, MySQL 8 (or use the H2 profile below). Internet access is needed on first run for Maven dependencies and the Bootstrap CDN.
+**Requirements:** JDK 17 or newer, Maven 3.8+, MySQL 8 (local or hosted). Internet access is needed on first run for Maven dependencies and the Bootstrap CDN.
 
-### Option A - MySQL (the real setup)
-1. Start MySQL. The database `busdb` is created automatically (`createDatabaseIfNotExist=true`).
-2. If your MySQL login is not `root` / `root`, either edit `src/main/resources/application.properties` or set environment variables:
-   `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
+### Option A - Local MySQL
+1. Start MySQL. The database `BusBookings` is created automatically (`createDatabaseIfNotExist=true`).
+2. Set the database environment variables (do not hardcode credentials in `application.properties`):
+   `DB_USERNAME`, `DB_PASSWORD`, and optionally `DB_URL` (defaults to `jdbc:mysql://localhost:3306/BusBookings?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC`).
 3. From this folder run:
    ```
-   mvn spring-boot:run
+   mvn spring-boot:run -Dspring-boot.run.profiles=local
    ```
 4. Open **http://localhost:8080**
    (Opening `static/index.html` directly from disk also works as long as the Spring Boot app is running on port 8080; the page then calls `http://localhost:8080` and CORS is enabled for `/api/**`.)
 
-### Option B - no database installed (in-memory H2)
-```
-mvn spring-boot:run -Dspring-boot.run.profiles=h2
-```
-(Data disappears when the app stops. Use Option A for your lab screenshots of the MySQL table.)
+### Option B - Render / Hosted MySQL
+Set the following environment variables in your Render Web Service:
+- `DB_URL`: `jdbc:mysql://<host>:<port>/BusBookings?useSSL=true&allowPublicKeyRetrieval=true&serverTimezone=UTC`
+- `DB_USERNAME`: your MySQL username
+- `DB_PASSWORD`: your MySQL password
+- `PORT`: provided automatically by Render (defaults to `10000`)
 
-### IDE
-Import as a Maven project (IntelliJ / Eclipse / STS) and run `BusBookingApplication`.
+### IDE (Spring Tools / Eclipse)
+Import as a Maven project and run `BusBookingApplication` with `DB_USERNAME` and `DB_PASSWORD` set in the Run Configuration environment variables.
 
-On first start with an empty table, 8 demo tickets are inserted into the database. Turn this off with `SEED_DEMO_DATA=false` (or `app.seed.enabled=false`).
+On first start with an empty table, demo tickets are inserted only if `app.seed.enabled=true` is configured.
 
 ## Database
 
-Table `BusBookings` (created by Hibernate; also in `database/schema.sql`):
+Database `BusBookings`, table `BusBookings` (created by Hibernate; also in `database/schema.sql`):
 
 | Column | Type | Constraint |
 |---|---|---|
@@ -96,7 +97,7 @@ src/main/java/com/busbooking
   exception/   error types + GlobalExceptionHandler
   config/      DemoDataSeeder
 src/main/resources
-  application.properties, application-h2.properties
+  application.properties, application-local.properties
   static/index.html, static/css/style.css, static/js/app.js
 database/schema.sql
 docs/screenshots/   <- put your lab screenshots here
