@@ -2,6 +2,14 @@
 
 Spring Boot 3 REST API + MySQL, with a Bootstrap 5 / Vanilla JS front end served from `src/main/resources/static/`.
 
+**Live Demo:** https://springboot-n0qu.onrender.com/ *(Render + Railway MySQL)*
+
+## Screenshots
+
+| Home Dashboard | Validation & Seat Map | Boarding Pass |
+|---|---|---|
+| ![Home Dashboard](docs/screenshots/home-dashboard.jpg) | ![Validation & Seat Map](docs/screenshots/booking-validation.png) | ![Boarding Pass](docs/screenshots/boarding-pass.jpg) |
+
 ## Run it
 
 **Requirements:** JDK 17 or newer, Maven 3.8+, MySQL 8 (local or hosted). Internet access is needed on first run for Maven dependencies and the Bootstrap CDN.
